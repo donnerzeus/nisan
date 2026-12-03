@@ -158,14 +158,35 @@ body {
   border-radius: 50% 2px;
 }
 
-h1, h2, .salutation, .venue, .countdown-clock div span:first-child, .date-stamp strong {
+h1, h2, .salutation, .venue, .countdown-clock div span:first-child {
   font-family: var(--serif);
   font-weight: 400;
 }
 
-h1, h2 { margin: 0; font-size: clamp(3rem, 9vw, 6.45rem); line-height: .87; letter-spacing: -.037em; }
-h1 em, h2 em { color: var(--rose); font-weight: inherit; }
-h2 { font-size: clamp(2.9rem, 8vw, 5.25rem); }
+h1 { margin: 0; letter-spacing: -.037em; }
+.couple {
+  display: grid;
+  gap: .16em;
+  margin: 0;
+  font-size: clamp(1.9rem, 7.1vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -.028em;
+}
+.couple-join {
+  color: var(--rose);
+  font-size: .62em;
+  font-style: italic;
+  line-height: .95;
+}
+.families {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 auto 1.15rem;
+  color: var(--rose);
+  font: 1.12rem/1.2 var(--serif);
+}
+.families span { padding: .11rem .3rem; }
+.families span + span { border-inline-start: 1px solid #ad886386; }
 #invitation-title:focus { outline: none; }
 
 .salutation {
@@ -337,7 +358,7 @@ h2 { font-size: clamp(2.9rem, 8vw, 5.25rem); }
   100% { opacity: 1; transform: translateY(0); }
 }
 
-.message { margin: 1.2rem auto 1.55rem; line-height: 1.55; }
+.message { max-width: 30ch; margin: 1rem auto .85rem; line-height: 1.5; }
 .event { padding-block: 1.25rem; border-block: 1px solid #ad886386; }
 .event-date { margin: 0 0 .7rem; color: var(--soft-forest); font-size: .95rem; font-weight: 600; }
 .venue { margin: 0; font-size: clamp(2rem, 6.2vw, 2.75rem); line-height: 1; }
