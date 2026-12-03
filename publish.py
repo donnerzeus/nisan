@@ -66,12 +66,12 @@ def main():
         parser.error('Each guest label must contain 1–100 characters.')
 
     template = (SOURCE / 'index.html').read_text(encoding='utf-8')
-    for asset in ('style.css', 'invitation.js', 'nisan.ics', 'art/roses.svg', 'art/peonies.svg', ART):
+    fonts = [path.relative_to(SOURCE).as_posix() for path in sorted((SOURCE / 'fonts').iterdir())]
+    for asset in ('style.css', 'invitation.js', 'nisan.ics', 'art/roses.svg', 'art/peonies.svg', ART, *fonts):
         target = args.output / asset
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(SOURCE / asset, target)
 
-    (args.output / '.nojekyll').touch()
     (args.output / 'index.html').write_text(page_html(template, site_url), encoding='utf-8')
     print(site_url)
 
