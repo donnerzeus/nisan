@@ -30,6 +30,17 @@ Sırrı güncelledikten sonra iş akışını Actions sekmesinden ya da `gh work
 
 Yayından sonra WhatsApp'ta bir örnek bağlantıyı mesaja yapıştırarak gerçek kartı kontrol edin.
 
+## Paylaşım kartı
+
+WhatsApp önizlemesindeki `art/paylasim-karti.jpg`, `art/paylasim-karti.html` dosyasından üretilir. Kartı değiştirdikten sonra proje klasöründe `python3 -m http.server 8766` çalıştırın ve görseli yeniden üretin:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --virtual-time-budget=4000 --window-size=1200,630 --screenshot=kart.png http://127.0.0.1:8766/art/paylasim-karti.html
+sips -s format jpeg -s formatOptions 88 kart.png --out art/paylasim-karti.jpg
+```
+
+WhatsApp önizlemeleri önbelleğe alır. Kart değiştiğinde dosyaya yeni bir ad verin ve `publish.py` içindeki `ART` değerini güncelleyin.
+
 ## Yazı tipleri
 
 Cormorant Garamond ve Pinyon Script `fonts/` altında bulunur ve SIL Open Font License ile dağıtılır (lisans metinleri aynı klasördedir).

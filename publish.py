@@ -9,7 +9,7 @@ from unicodedata import normalize
 from urllib.parse import urlsplit, urlunsplit
 
 SOURCE = Path(__file__).resolve().parent
-ART = 'art/whatsapp-karti.jpg'
+ART = 'art/paylasim-karti.jpg'
 EVENT = '16 Ocak 2027 Cumartesi · 19.00 · Çamlıca Köşk, Cam Salon'
 
 
@@ -26,7 +26,7 @@ def page_html(template, site_url, path='', guest=''):
         'image:type': 'image/jpeg',
         'image:width': '1200',
         'image:height': '630',
-        'image:alt': 'Kemerli ve çiçekli nişan davetiyesi. ' + EVENT,
+        'image:alt': 'Altın varak yazılı, çiçekli nişan davetiyesi: Erva Nur Demirci ve Barış Delikaya. ' + EVENT,
     }
     tags = [f'<meta property="og:{key}" content="{escape(value, quote=True)}">' for key, value in og.items()]
     tags.append(f'<link rel="canonical" href="{escape(page_url, quote=True)}">')
