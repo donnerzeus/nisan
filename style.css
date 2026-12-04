@@ -554,8 +554,9 @@ h1, h2, h3, .salutation, .venue, .families, .cover-date, .when, .countdown-clock
   line-height: 1.2;
 }
 
-.families span { padding: .11rem .3rem; }
-.families span + span { border-inline-start: 1px solid #ad886386; }
+.families p { display: grid; gap: .25rem; margin: 0; padding: .15rem .4rem; }
+.families p + p { border-inline-start: 1px solid #ad886386; }
+.family-name { color: var(--soft-forest); font-size: .74rem; font-style: normal; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 
 .event {
   position: relative;
@@ -579,7 +580,9 @@ h1, h2, h3, .salutation, .venue, .families, .cover-date, .when, .countdown-clock
 
 .event-date { margin: 0 0 .6rem; color: var(--soft-forest); font-size: .95rem; font-weight: 600; letter-spacing: .02em; }
 .venue { margin: 0; font-size: clamp(2.4rem, 7.4vw, 3.2rem); line-height: 1; }
-.hall { margin: .35rem 0 1.1rem; }
+.hall { margin: .35rem 0 .45rem; }
+.address { margin: 0 auto; max-width: 30ch; color: var(--soft-forest); font-size: .9rem; font-style: normal; line-height: 1.45; }
+.dinner { margin: .8rem 0 1.15rem; color: var(--rose); font: italic 500 1.25rem/1.2 var(--serif); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; }
 
 .section-title {

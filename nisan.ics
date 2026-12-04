@@ -5,12 +5,15 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:20270116T160000Z-camlica-nisan@invitation.local
-DTSTAMP:20261203T000000Z
+DTSTAMP:20261204T000000Z
+SEQUENCE:1
 DTSTART:20270116T160000Z
 DTEND:20270116T200000Z
 SUMMARY:Erva & Barış Nişanı
-LOCATION:Çamlıca Köşk Cam Salon\, Üsküdar\, İstanbul
-DESCRIPTION:Davetiye: https://donnerzeus.github.io/nisan/
+LOCATION:Çamlıca Köşk Cam Salon\, Kapıağzı Sokak No:4\, Küçük Ça
+ mlıca Mahallesi\, 34696 Üsküdar/İstanbul
+DESCRIPTION:Nişanımız yemeklidir.\nDavetiye: https://donnerzeus.github.i
+ o/nisan/
 URL:https://donnerzeus.github.io/nisan/
 BEGIN:VALARM
 ACTION:DISPLAY
