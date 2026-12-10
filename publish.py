@@ -8,25 +8,26 @@ from shutil import copy2
 from unicodedata import normalize
 from urllib.parse import urlsplit, urlunsplit
 
+from kart import render_card
+
 SOURCE = Path(__file__).resolve().parent
-ART = 'art/paylasim-karti.jpg'
+CARD = 'kart.jpg'
 EVENT = '16 Ocak 2027 Cumartesi · 19.00 · Çamlıca Köşk, Cam Salon'
 
 
 def page_html(template, site_url, path='', guest=''):
-    title = f'{guest} için nişan davetiyesi' if guest else 'Nişan davetiyesi'
     page_url = site_url + path
     og = {
         'type': 'website',
         'locale': 'tr_TR',
-        'title': title,
+        'title': guest or 'Nişan davetiyesi',
         'description': EVENT,
         'url': page_url,
-        'image': site_url + ART,
+        'image': page_url + CARD,
         'image:type': 'image/jpeg',
         'image:width': '1200',
         'image:height': '630',
-        'image:alt': 'Altın varak yazılı, çiçekli nişan davetiyesi: Erva Nur Demirci ve Barış Delikaya. ' + EVENT,
+        'image:alt': (f'Sevgili {guest}. ' if guest else '') + 'Altın varak yazılı, çiçekli nişan davetiyesi: Erva Nur Demirci ve Barış Delikaya. ' + EVENT,
     }
     tags = [f'<meta property="og:{key}" content="{escape(value, quote=True)}">' for key, value in og.items()]
     tags.append(f'<link rel="canonical" href="{escape(page_url, quote=True)}">')
@@ -67,12 +68,13 @@ def main():
 
     template = (SOURCE / 'index.html').read_text(encoding='utf-8')
     fonts = [path.relative_to(SOURCE).as_posix() for path in sorted((SOURCE / 'fonts').iterdir())]
-    for asset in ('style.css', 'invitation.js', 'nisan.ics', 'art/roses.svg', 'art/peonies.svg', ART, *fonts):
+    for asset in ('style.css', 'invitation.js', 'nisan.ics', 'art/roses.svg', 'art/peonies.svg', *fonts):
         target = args.output / asset
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(SOURCE / asset, target)
 
     (args.output / 'index.html').write_text(page_html(template, site_url), encoding='utf-8')
+    render_card(args.output / CARD)
     print(site_url)
 
     for guest in guests:
@@ -81,6 +83,7 @@ def main():
         target = args.output / path
         target.mkdir(parents=True, exist_ok=True)
         (target / 'index.html').write_text(page_html(template, site_url, path, guest), encoding='utf-8')
+        render_card(target / CARD, guest)
         print(f'{guest}\t{site_url}{path}')
 
 

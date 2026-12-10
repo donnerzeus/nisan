@@ -105,6 +105,18 @@
       font-weight: 500;
     }
 
+    .guest {
+      max-width: 820px;
+      margin: 0 0 10px;
+      overflow: hidden;
+      color: var(--rose);
+      font: italic 500 42px/1.2 "Cormorant Garamond", serif;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .guest:not([hidden]) + .flourish + .title { font-size: 132px; }
+
     .details i { width: 7px; aspect-ratio: 1; transform: rotate(45deg); border: 1px solid var(--gold); }
   </style>
 </head>
@@ -115,11 +127,26 @@
   <img class="flowers peonies" src="peonies.svg" alt="">
 
   <div class="copy">
+    <p class="guest" hidden></p>
     <span class="flourish"><span></span></span>
     <p class="title"><span class="foil">Nişan</span></p>
     <p class="kind">Davetiyesi</p>
     <p class="couple"><span class="foil">Erva Nur Demirci</span><span class="join">&amp;</span><span class="foil">Barış Delikaya</span></p>
     <p class="details"><span>16 Ocak 2027 · 19.00</span><i></i><span>Çamlıca Köşk, Cam Salon</span></p>
   </div>
+  <script>
+    // publish.py adı ?ad= ile verir; uzun adlar tek satıra sığana kadar küçülür.
+    const name = new URLSearchParams(location.search).get("ad");
+    if (name) {
+      const guest = document.querySelector(".guest");
+      guest.textContent = `Sevgili ${name},`;
+      guest.hidden = false;
+      document.fonts.load('italic 500 42px "Cormorant Garamond"', guest.textContent).then(() => {
+        for (let size = 42; guest.scrollWidth > guest.clientWidth && size > 24; size--) {
+          guest.style.fontSize = `${size - 1}px`;
+        }
+      });
+    }
+  </script>
 </body>
 </html>

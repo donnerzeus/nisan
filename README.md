@@ -9,12 +9,13 @@ Klasördeki `index.html` dosyasını tarayıcıda açın. HTTP üzerinden deneme
 ## Paylaşım bağlantılarını üretme
 
 ```sh
+pip install -r requirements.txt
 python3 publish.py https://donnerzeus.github.io/nisan/ dist 'Özge ve Çağrı' 'Yılmaz ailesi'
 ```
 
 Komut herkese yönelik bir davetiye ve her hitap için ayrı bir sayfa üretir. Bağlantıları terminale yazar. Bir kişi, çift veya aileyi tırnak içinde tek bir değer olarak yazın. Aynı hitap yeniden üretildiğinde URL değişmez. Yeni bir sürüm oluşturmak için boş bir çıktı klasörü seçin ve yayınlanacak hitapların tamamını girin.
 
-Her sayfanın ilk HTML yanıtı kendi Open Graph başlığını ve ortak kart görselinin tam adresini içerir. Başlıktaki hitap WhatsApp'ın bağlantı önizlemesini oluştururken okunabilir. Görselin ve sayfaların internete açık olması gerekir. Davetli adları oluşturulan sayfaların HTML'inde görünür. Yalnızca paylaşmak istediğiniz hitap biçimini kullanın. Bağlantı başkasına iletilirse aynı hitap görünür.
+Her sayfanın ilk HTML yanıtı kendi Open Graph başlığını ve kendi kart görselinin tam adresini içerir. Başlık yalnızca hitaptır ve WhatsApp'ın bağlantı önizlemesini oluştururken okunabilir. Görselin ve sayfaların internete açık olması gerekir. Davetli adları oluşturulan sayfaların HTML'inde görünür. Yalnızca paylaşmak istediğiniz hitap biçimini kullanın. Bağlantı başkasına iletilirse aynı hitap görünür.
 
 ## Yayın
 
@@ -32,17 +33,12 @@ Yayından sonra WhatsApp'ta bir örnek bağlantıyı mesaja yapıştırarak ger�
 
 ## Paylaşım kartı
 
-WhatsApp önizlemesindeki `art/paylasim-karti.jpg`, `art/paylasim-karti.html` dosyasından üretilir. Kartı değiştirdikten sonra proje klasöründe `python3 -m http.server 8766` çalıştırın ve görseli yeniden üretin:
+WhatsApp önizlemesindeki kart her sayfa için ayrı üretilir: genel sayfa için isimsiz, kişiye özel sayfalar için "Sevgili …," satırıyla. `publish.py`, `art/paylasim-karti.html` şablonunu Chrome ile 1200×630 boyutunda görüntüler ve sayfanın yanına `kart.jpg` olarak kaydeder. Uzun hitaplar tek satıra sığana kadar küçülür.
 
-```sh
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --virtual-time-budget=4000 --window-size=1200,630 --screenshot=kart.png http://127.0.0.1:8766/art/paylasim-karti.html
-sips -s format jpeg -s formatOptions 88 kart.png --out art/paylasim-karti.jpg
-```
-
-WhatsApp önizlemeleri önbelleğe alır. Kart değiştiğinde dosyaya yeni bir ad verin ve `publish.py` içindeki `ART` değerini güncelleyin.
+Yerelde çalıştırmak için Chrome ve `pip install -r requirements.txt` gerekir. Chrome başka bir yerdeyse yolunu `CHROME` ortam değişkeniyle verin.
 
 ## Yazı tipleri
 
 Cormorant Garamond ve Pinyon Script `fonts/` altında bulunur ve SIL Open Font License ile dağıtılır (lisans metinleri aynı klasördedir).
 
-Navigasyon düğmesi şu an salon adını Google Maps’e gönderir. Mekân giriş pini geldiğinde `index.html` içindeki bağlantıyı güncelleyip sayfaları yeniden üretin.
+Yol tarifi düğmesi salonun açık adresini Google Maps’e gönderir. Mekân giriş pini geldiğinde `index.html` içindeki bağlantıyı güncelleyin.
