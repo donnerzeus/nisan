@@ -15,11 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -37,5 +34,14 @@ jobs:
           # Davetli adları herkese açık iş kayıtlarına yazılmasın diye çıktı gösterilmez.
           python3 publish.py https://donnerzeus.github.io/nisan/ _site "${guests[@]}" > /dev/null
       - uses: actions/upload-pages-artifact@v5
+
+  # Yayın ayrı bir işte çalışır: yüklenen paket listelenmeden yayın adımı onu arayamaz.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
