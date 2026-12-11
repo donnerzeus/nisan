@@ -1,13 +1,12 @@
 """Build the invitation and personalized Open Graph pages for static hosting."""
 
 import argparse
-from hashlib import sha256
 from html import escape
 from pathlib import Path
 from shutil import copy2
-from unicodedata import normalize
 from urllib.parse import urlsplit, urlunsplit
 
+from guests import clean_label, is_valid, page_path
 from kart import render_card
 
 SOURCE = Path(__file__).resolve().parent
@@ -62,8 +61,8 @@ def main():
     site_url = urlunsplit(url._replace(path=url.path.rstrip('/') + '/'))
     if args.output.exists() and (not args.output.is_dir() or any(args.output.iterdir())):
         parser.error('Choose a new or empty output directory.')
-    guests = dict.fromkeys(normalize('NFC', ' '.join(guest.split())) for guest in args.guests)
-    if any(not guest or len(guest) > 100 for guest in guests):
+    guests = dict.fromkeys(clean_label(guest) for guest in args.guests)
+    if not all(is_valid(guest) for guest in guests):
         parser.error('Each guest label must contain 1–100 characters.')
 
     template = (SOURCE / 'index.html').read_text(encoding='utf-8')
@@ -78,8 +77,7 @@ def main():
     print(site_url)
 
     for guest in guests:
-        code = sha256(guest.encode('utf-8')).hexdigest()[:20]
-        path = f'd/{code}/'
+        path = page_path(guest)
         target = args.output / path
         target.mkdir(parents=True, exist_ok=True)
         (target / 'index.html').write_text(page_html(template, site_url, path, guest), encoding='utf-8')

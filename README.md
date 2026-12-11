@@ -21,13 +21,15 @@ Her sayfanın ilk HTML yanıtı kendi Open Graph başlığını ve kendi kart g�
 
 `main` dalına her gönderimde `.github/workflows/pages.yml` iş akışı `publish.py`'yi çalıştırır ve siteyi GitHub Pages'e yayınlar. Depo ayarlarında Pages kaynağı "GitHub Actions" olmalıdır.
 
-Kişiye özel sayfalar `GUESTS` adlı depo sırrından üretilir. Her satıra bir hitap yazın:
+## Davetli ekleme
 
 ```sh
-gh secret set GUESTS < davetliler.txt
+python3 davet.py "Onur Karakuzu" "Duygu Demirel"
 ```
 
-Sırrı güncelledikten sonra iş akışını Actions sekmesinden ya da `gh workflow run pages.yml` ile yeniden çalıştırın. İş akışı adları kayıtlara yazmaz. Bağlantıları görmek için aynı listeyle `publish.py`'yi yerelde boş bir klasöre çalıştırın: aynı hitap her zaman aynı URL'yi üretir. `davetliler.txt` dosyasını depoya eklemeyin.
+Komut adları `davetliler.txt` listesine ekler, listeyi `GUESTS` depo sırrına yazar, yayını başlatır, bitmesini bekler ve her yeni sayfanın canlıda açıldığını doğruladıktan sonra bağlantıları yazar. Listede zaten olan adlar için yayın yapmadan bağlantıyı verir. Bütün bağlantıları görmek için `python3 davet.py` yeterlidir. `gh` ile oturum açılmış olmalıdır.
+
+`davetliler.txt` git dışında tutulur ve listenin tek okunabilir kopyasıdır: GitHub sırların değerini geri vermez. İş akışı adları kayıtlara yazmaz. Aynı hitap her zaman aynı URL'yi üretir.
 
 Yayından sonra WhatsApp'ta bir örnek bağlantıyı mesaja yapıştırarak gerçek kartı kontrol edin.
 
