@@ -89,3 +89,61 @@ countdown.hidden = false;
 invitation.inert = true;
 garden.classList.add("sealed");
 cover.hidden = false;
+
+// Katılım (LCV): cevaplar Apps Script üzerinden Drive'daki "Nişan LCV" dosyasına yazılır.
+const RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbw_cnsgk14yFtHLJdcvRk2T1lgvuUqk-vtBHOqF1yo_tOx8HpYmjbJvsy7T893PQZxR/exec";
+const rsvpForm = document.querySelector("#rsvp-form");
+const rsvpStatus = document.querySelector("#rsvp-status");
+const rsvpCount = document.querySelector("#rsvp-count-field");
+const rsvpNameField = document.querySelector("#rsvp-name-field");
+const salutationText = (document.querySelector("#salutation")?.textContent || "").trim();
+const guestLabel = salutationText.replace(/^Sevgili\s+/, "").replace(/,$/, "").trim();
+const rsvpKey = "nisan-lcv:" + location.pathname;
+
+if (!guestLabel) rsvpNameField.hidden = false;
+
+function syncRsvp() {
+  rsvpCount.hidden = rsvpForm.elements.cevap.value === "Gelemiyorum";
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(rsvpKey) || "null");
+  if (saved) {
+    rsvpForm.elements.cevap.value = saved.cevap;
+    rsvpForm.elements.kisi.value = saved.kisi;
+    rsvpForm.elements.not.value = saved.not || "";
+    if (saved.ad) rsvpForm.elements.ad.value = saved.ad;
+    rsvpStatus.textContent = "Cevabınız kayıtlı. Değiştirmek isterseniz yeniden gönderebilirsiniz.";
+  }
+} catch (error) {}
+syncRsvp();
+rsvpForm.addEventListener("change", syncRsvp);
+
+rsvpForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = rsvpForm.elements;
+  const cevap = form.cevap.value;
+  const ad = guestLabel || form.ad.value.trim();
+  if (!cevap) { rsvpStatus.textContent = "Lütfen geliyorum ya da gelemiyorum seçin."; return; }
+  if (!ad) { rsvpStatus.textContent = "Lütfen adınızı yazın."; form.ad.focus(); return; }
+
+  const answer = { cevap, kisi: cevap === "Geliyorum" ? form.kisi.value : "0", not: form.not.value.trim(), ad: guestLabel ? "" : ad };
+  const button = rsvpForm.querySelector("button");
+  button.disabled = true;
+  rsvpStatus.textContent = "Gönderiliyor…";
+  try {
+    const response = await fetch(RSVP_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ k: "nisan-2027", t: "lcv", davetli: ad, cevap: answer.cevap, kisi: answer.kisi, not: answer.not, sayfa: location.pathname }),
+    });
+    const result = await response.json();
+    if (!result.ok) throw new Error(result.error || "Hata");
+    try { localStorage.setItem(rsvpKey, JSON.stringify(answer)); } catch (error) {}
+    rsvpStatus.textContent = cevap === "Geliyorum" ? "Teşekkür ederiz, sizi bekliyoruz!" : "Teşekkür ederiz, bildirdiğiniz için.";
+  } catch (error) {
+    rsvpStatus.textContent = "Gönderilemedi. Lütfen biraz sonra tekrar deneyin.";
+  } finally {
+    button.disabled = false;
+  }
+});
