@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fotoğraflarınızı paylaşın · Erva Nur & Barış</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf3e6">
+  <style>
+    @font-face { font-family: "Cormorant Garamond"; font-weight: 300 700; font-display: swap; src: url("../fonts/cormorant-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+    @font-face { font-family: "Cormorant Garamond"; font-weight: 300 700; font-display: swap; src: url("../fonts/cormorant-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F; }
+    @font-face { font-family: "Pinyon Script"; font-display: swap; src: url("../fonts/pinyon-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+    @font-face { font-family: "Pinyon Script"; font-display: swap; src: url("../fonts/pinyon-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+
+    :root {
+      --forest: #263a30; --soft-forest: #455c4b; --ivory: #fbf3e6; --paper: #f4e8d6;
+      --rose: #835668; --gold: #ad8863; --darker-gold: #825f43;
+      --serif: "Cormorant Garamond", Baskerville, Georgia, serif;
+      --script: "Pinyon Script", var(--serif);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--ivory) url("../art/roses.svg") no-repeat -60px -40px / 260px auto;
+      color: var(--forest); font-family: system-ui, -apple-system, sans-serif;
+      display: flex; justify-content: center; padding: 56px 20px calc(32px + env(safe-area-inset-bottom));
+    }
+    main { width: 100%; max-width: 440px; text-align: center; }
+    .names { font-family: var(--script); color: var(--rose); font-size: 34px; margin: 28px 0 4px; }
+    h1 { font-family: var(--serif); font-weight: 500; font-size: 40px; line-height: 1.05; margin: 0 0 12px; }
+    p.lead { font-family: var(--serif); font-size: 21px; line-height: 1.35; color: var(--soft-forest); margin: 0 0 28px; }
+    label.field { display: block; text-align: left; font-size: 14px; color: var(--soft-forest); margin-bottom: 18px; }
+    input[type=text] {
+      width: 100%; margin-top: 6px; padding: 14px 16px; font: inherit; font-size: 17px; color: var(--forest);
+      background: #fffaf2; border: 1px solid #dccab3; border-radius: 12px; outline: none;
+    }
+    input[type=text]:focus { border-color: var(--gold); }
+    .pick {
+      display: block; width: 100%; padding: 20px; border: 0; border-radius: 14px; cursor: pointer;
+      background: var(--forest); color: var(--ivory); font: 600 19px/1.2 system-ui, -apple-system, sans-serif;
+    }
+    .pick:active { transform: scale(.99); }
+    .pick[aria-disabled=true] { opacity: .55; pointer-events: none; }
+    #files { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .note { font-size: 13px; color: #7d6e5d; margin: 12px 0 0; }
+    #status { margin-top: 26px; text-align: left; }
+    .row { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid #eadcc8; }
+    .row .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .s { flex: none; color: var(--soft-forest); font-variant-numeric: tabular-nums; }
+    .row.ok .s { color: #3f7a4f; } .row.err .s { color: #a33d3d; }
+    .done { font-family: var(--serif); font-size: 24px; color: var(--rose); margin: 22px 0 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="names">Erva Nur &amp; Barış</p>
+    <h1>Fotoğraflarınızı paylaşın</h1>
+    <p class="lead">Bu akşam çektiğiniz fotoğraf ve videoları buradan bize gönderebilirsiniz.</p>
+
+    <label class="field">Adınız (isteğe bağlı)
+      <input type="text" id="name" maxlength="60" autocomplete="name" placeholder="Örn. Ayşe Yıldırım">
+    </label>
+
+    <label class="pick" id="pick" for="files">Fotoğraf seç ve gönder</label>
+    <input type="file" id="files" accept="image/*,video/*" multiple>
+    <p class="note">Birden fazla seçebilirsiniz. Dosya başına en fazla 35&nbsp;MB.</p>
+
+    <div id="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    // Google Apps Script web uygulamasının adresi (README: "Fotoğraf yükleme").
+    const ENDPOINT = 'APPS_SCRIPT_ADRESI';
+    const ANAHTAR = 'nisan-2027';
+    const EN_BUYUK = 35 * 1024 * 1024;
+
+    const input = document.getElementById('files');
+    const pick = document.getElementById('pick');
+    const status = document.getElementById('status');
+    const nameInput = document.getElementById('name');
+    try { nameInput.value = localStorage.getItem('nisan-ad') || ''; } catch (e) {}
+
+    function row(file) {
+      const el = document.createElement('div');
+      el.className = 'row';
+      el.innerHTML = '<span class="n"></span><span class="s">Bekliyor</span>';
+      el.querySelector('.n').textContent = file.name;
+      status.appendChild(el);
+      return { set(text, cls) { el.querySelector('.s').textContent = text; if (cls) el.classList.add(cls); } };
+    }
+
+    function base64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(',')[1]);
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(file);
+      });
+    }
+
+    function send(body, onProgress) {
+      return new Promise((resolve, reject) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', ENDPOINT);
+        x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+        x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+        x.onload = () => {
+          try {
+            const res = JSON.parse(x.responseText);
+            res.ok ? resolve() : reject(new Error(res.error || 'Hata'));
+          } catch (e) { reject(new Error('Sunucu yanıtı okunamadı')); }
+        };
+        x.onerror = () => reject(new Error('Bağlantı hatası'));
+        x.send(body);
+      });
+    }
+
+    async function upload(file, ui, name) {
+      if (!/^(image|video)\//.test(file.type)) throw new Error('Desteklenmiyor');
+      if (file.size > EN_BUYUK) throw new Error('35 MB’tan büyük');
+      ui.set('Hazırlanıyor…');
+      const data = await base64(file);
+      const body = JSON.stringify({ k: ANAHTAR, name, filename: file.name, type: file.type, data });
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await send(body, p => ui.set(p < 1 ? Math.round(p * 100) + '%' : 'Kaydediliyor…'));
+        } catch (e) {
+          if (attempt >= 3 || e.message !== 'Bağlantı hatası') throw e;
+          ui.set('Tekrar deneniyor…');
+          await new Promise(r => setTimeout(r, 1500 * attempt));
+        }
+      }
+    }
+
+    input.addEventListener('change', async () => {
+      const files = [...input.files];
+      input.value = '';
+      if (!files.length) return;
+      const name = nameInput.value.trim();
+      try { localStorage.setItem('nisan-ad', name); } catch (e) {}
+
+      status.querySelector('.done')?.remove();
+      pick.setAttribute('aria-disabled', 'true');
+      pick.textContent = 'Gönderiliyor…';
+      const rows = files.map(row);
+      let ok = 0;
+      for (let i = 0; i < files.length; i++) {
+        try { await upload(files[i], rows[i], name); rows[i].set('Gönderildi ✓', 'ok'); ok++; }
+        catch (e) { rows[i].set(e.message, 'err'); }
+      }
+      pick.removeAttribute('aria-disabled');
+      pick.textContent = 'Başka fotoğraf gönder';
+      if (ok) {
+        const p = document.createElement('p');
+        p.className = 'done';
+        p.textContent = ok === files.length ? 'Teşekkür ederiz!' : `${ok} dosya gönderildi. Kalanları tekrar deneyebilirsiniz.`;
+        status.appendChild(p);
+      }
+    });
+  </script>
+</body>
+</html>
