@@ -10,7 +10,7 @@ Klasördeki `index.html` dosyasını tarayıcıda açın. HTTP üzerinden deneme
 
 ```sh
 pip install -r requirements.txt
-python3 publish.py https://donnerzeus.github.io/nisan/ dist 'Özge ve Çağrı' 'Yılmaz ailesi'
+python3 publish.py https://donnerzeus.com/nisan/ dist 'Özge ve Çağrı' 'Yılmaz ailesi'
 ```
 
 Komut herkese yönelik bir davetiye ve her hitap için ayrı bir sayfa üretir. Bağlantıları terminale yazar. Bir kişi, çift veya aileyi tırnak içinde tek bir değer olarak yazın. Aynı hitap yeniden üretildiğinde URL değişmez. Yeni bir sürüm oluşturmak için boş bir çıktı klasörü seçin ve yayınlanacak hitapların tamamını girin.
@@ -47,7 +47,7 @@ Yol tarifi düğmesi salonun açık adresini Google Maps’e gönderir. Mekân g
 
 ## Fotoğraf yükleme
 
-`https://donnerzeus.github.io/nisan/foto/` misafirlerin fotoğraf ve video gönderdiği sayfadır (QR bu adrese gider). Dosyalar Google Apps Script üzerinden Drive'daki "Nişan Fotoğrafları" klasörüne kaydedilir; misafir giriş yapmaz.
+`https://donnerzeus.com/nisan/foto/` misafirlerin fotoğraf ve video gönderdiği sayfadır (QR bu adrese gider). Dosyalar Google Apps Script üzerinden Drive'daki "Nişan Fotoğrafları" klasörüne kaydedilir; misafir giriş yapmaz.
 
 Kurulum (bir kez, kişisel Google hesabıyla):
 
@@ -57,3 +57,7 @@ Kurulum (bir kez, kişisel Google hesabıyla):
 4. Çıkan `https://script.google.com/macros/s/…/exec` adresini `foto/index.html` içindeki `ENDPOINT` değerine yazın ve gönderin.
 
 `Kod.gs` değişirse "Dağıtımları yönet → Düzenle → Yeni sürüm" ile güncelleyin; adres aynı kalır.
+
+## Katılım (LCV)
+
+Davetiyedeki "Katılım durumu" formu cevapları aynı Apps Script'e gönderir. Cevaplar Drive'daki `Nişan LCV.csv` dosyasına yazılır (Zaman, Davetli, Cevap, Kişi, Not, Sayfa). Kişisel sayfalarda davetli adı sayfadaki selamlamadan alınır, genel sayfada misafire sorulur. Aynı davetli tekrar gönderirse satırı güncellenir. CSV, Google E-Tablolar veya Excel ile açılabilir.
