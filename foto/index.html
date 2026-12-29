@@ -104,7 +104,7 @@
     }
 
     async function startSession(file, name) {
-      const body = JSON.stringify({ k: ANAHTAR, name, filename: file.name, type: file.type, size: file.size });
+      const body = JSON.stringify({ k: ANAHTAR, origin: location.origin, name, filename: file.name, type: file.type, size: file.size });
       for (let attempt = 1; attempt <= 3; attempt++) {
         const r = await xhr('POST', ENDPOINT, body, { 'Content-Type': 'text/plain;charset=utf-8' });
         if (r.status === 200) {
