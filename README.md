@@ -44,3 +44,16 @@ Yerelde çalıştırmak için Chrome ve `pip install -r requirements.txt` gereki
 Cormorant Garamond ve Pinyon Script `fonts/` altında bulunur ve SIL Open Font License ile dağıtılır (lisans metinleri aynı klasördedir).
 
 Yol tarifi düğmesi salonun açık adresini Google Maps’e gönderir. Mekân giriş pini geldiğinde `index.html` içindeki bağlantıyı güncelleyin.
+
+## Fotoğraf yükleme
+
+`https://donnerzeus.github.io/nisan/foto/` misafirlerin fotoğraf ve video gönderdiği sayfadır (QR bu adrese gider). Dosyalar Google Apps Script üzerinden Drive'daki "Nişan Fotoğrafları" klasörüne kaydedilir; misafir giriş yapmaz.
+
+Kurulum (bir kez, kişisel Google hesabıyla):
+
+1. script.google.com → Yeni proje. `foto/Kod.gs` içeriğini yapıştırın, kaydedin.
+2. Üstten `kur` fonksiyonunu seçip Çalıştır'a basın, izinleri onaylayın. Klasör oluşur.
+3. Dağıt → Yeni dağıtım → Tür: Web uygulaması. Yürüten: Ben. Erişimi olanlar: Herkes. Dağıt.
+4. Çıkan `https://script.google.com/macros/s/…/exec` adresini `foto/index.html` içindeki `ENDPOINT` değerine yazın ve gönderin.
+
+`Kod.gs` değişirse "Dağıtımları yönet → Düzenle → Yeni sürüm" ile güncelleyin; adres aynı kalır.
