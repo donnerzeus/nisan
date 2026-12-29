@@ -67,7 +67,7 @@ def main():
 
     template = (SOURCE / 'index.html').read_text(encoding='utf-8')
     fonts = [path.relative_to(SOURCE).as_posix() for path in sorted((SOURCE / 'fonts').iterdir())]
-    for asset in ('style.css', 'invitation.js', 'nisan.ics', 'art/roses.svg', 'art/peonies.svg', *fonts):
+    for asset in ('style.css', 'invitation.js', 'nisan.ics', 'art/roses.svg', 'art/peonies.svg', 'foto/index.html', *fonts):
         target = args.output / asset
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(SOURCE / asset, target)
