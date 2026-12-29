@@ -63,16 +63,17 @@
 
     <label class="pick" id="pick" for="files">Fotoğraf seç ve gönder</label>
     <input type="file" id="files" accept="image/*,video/*" multiple>
-    <p class="note">Birden fazla seçebilirsiniz. Dosya başına en fazla 35&nbsp;MB.</p>
+    <p class="note">Birden fazla fotoğraf ve video seçebilirsiniz.</p>
 
     <div id="status" aria-live="polite"></div>
   </main>
 
   <script>
     // Google Apps Script web uygulamasının adresi (README: "Fotoğraf yükleme").
-    const ENDPOINT = 'APPS_SCRIPT_ADRESI';
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw_cnsgk14yFtHLJdcvRk2T1lgvuUqk-vtBHOqF1yo_tOx8HpYmjbJvsy7T893PQZxR/exec';
     const ANAHTAR = 'nisan-2027';
-    const EN_BUYUK = 35 * 1024 * 1024;
+    const EN_BUYUK = 2 * 1024 * 1024 * 1024; // 2 GB
+    const PARCA = 8 * 1024 * 1024; // 256 KB'ın katı olmalı
 
     const input = document.getElementById('files');
     const pick = document.getElementById('pick');
@@ -89,46 +90,49 @@
       return { set(text, cls) { el.querySelector('.s').textContent = text; if (cls) el.classList.add(cls); } };
     }
 
-    function base64(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result).split(',')[1]);
-        r.onerror = () => reject(r.error);
-        r.readAsDataURL(file);
-      });
-    }
-
-    function send(body, onProgress) {
-      return new Promise((resolve, reject) => {
+    // Bir isteği gönderir; durum kodunu ve yanıtı döner. Ağ hatasında 0 döner.
+    function xhr(method, url, body, headers, onProgress) {
+      return new Promise(resolve => {
         const x = new XMLHttpRequest();
-        x.open('POST', ENDPOINT);
-        x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-        x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
-        x.onload = () => {
-          try {
-            const res = JSON.parse(x.responseText);
-            res.ok ? resolve() : reject(new Error(res.error || 'Hata'));
-          } catch (e) { reject(new Error('Sunucu yanıtı okunamadı')); }
-        };
-        x.onerror = () => reject(new Error('Bağlantı hatası'));
+        x.open(method, url);
+        for (const [k, v] of Object.entries(headers || {})) x.setRequestHeader(k, v);
+        if (onProgress) x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded);
+        x.onload = () => resolve({ status: x.status, text: x.responseText });
+        x.onerror = () => resolve({ status: 0, text: '' });
         x.send(body);
       });
     }
 
+    async function startSession(file, name) {
+      const body = JSON.stringify({ k: ANAHTAR, name, filename: file.name, type: file.type, size: file.size });
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const r = await xhr('POST', ENDPOINT, body, { 'Content-Type': 'text/plain;charset=utf-8' });
+        if (r.status === 200) {
+          let res;
+          try { res = JSON.parse(r.text); } catch (e) { throw new Error('Sunucu yanıtı okunamadı'); }
+          if (!res.ok) throw new Error(res.error || 'Hata');
+          return res.url;
+        }
+        await new Promise(ok => setTimeout(ok, 1500 * attempt));
+      }
+      throw new Error('Bağlantı hatası');
+    }
+
     async function upload(file, ui, name) {
       if (!/^(image|video)\//.test(file.type)) throw new Error('Desteklenmiyor');
-      if (file.size > EN_BUYUK) throw new Error('35 MB’tan büyük');
+      if (file.size > EN_BUYUK) throw new Error('2 GB’tan büyük');
       ui.set('Hazırlanıyor…');
-      const data = await base64(file);
-      const body = JSON.stringify({ k: ANAHTAR, name, filename: file.name, type: file.type, data });
-      for (let attempt = 1; ; attempt++) {
-        try {
-          return await send(body, p => ui.set(p < 1 ? Math.round(p * 100) + '%' : 'Kaydediliyor…'));
-        } catch (e) {
-          if (attempt >= 3 || e.message !== 'Bağlantı hatası') throw e;
-          ui.set('Tekrar deneniyor…');
-          await new Promise(r => setTimeout(r, 1500 * attempt));
-        }
+      const url = await startSession(file, name);
+      let offset = 0, fails = 0;
+      while (offset < file.size) {
+        const end = Math.min(offset + PARCA, file.size);
+        const r = await xhr('PUT', url, file.slice(offset, end), { 'Content-Range': `bytes ${offset}-${end - 1}/${file.size}` },
+          sent => ui.set(Math.min(99, Math.floor((offset + sent) / file.size * 100)) + '%'));
+        if (r.status === 200 || r.status === 201) return;
+        if (r.status === 308) { offset = end; fails = 0; continue; }
+        if (++fails > 4) throw new Error('Bağlantı hatası');
+        ui.set('Tekrar deneniyor…');
+        await new Promise(ok => setTimeout(ok, 2000 * fails));
       }
     }
 
