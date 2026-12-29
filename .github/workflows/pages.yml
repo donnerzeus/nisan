@@ -32,7 +32,7 @@ jobs:
             [[ -n "${guest//[[:space:]]/}" ]] && guests+=("$guest")
           done <<< "$GUESTS"
           # Davetli adları herkese açık iş kayıtlarına yazılmasın diye çıktı gösterilmez.
-          python3 publish.py https://donnerzeus.github.io/nisan/ _site "${guests[@]}" > /dev/null
+          python3 publish.py https://donnerzeus.com/nisan/ _site "${guests[@]}" > /dev/null
       - uses: actions/upload-pages-artifact@v5
 
   # Yayın ayrı bir işte çalışır: yüklenen paket listelenmeden yayın adımı onu arayamaz.
