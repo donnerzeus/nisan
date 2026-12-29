@@ -94,6 +94,31 @@
             </ol>
           </section>
 
+          <section class="rsvp reveal" id="rsvp" aria-labelledby="rsvp-title">
+            <h3 class="section-title" id="rsvp-title">Katılım durumu</h3>
+            <p class="rsvp-lead">Gelip gelemeyeceğinizi bize bildirir misiniz?</p>
+            <form class="rsvp-form" id="rsvp-form" novalidate>
+              <div class="rsvp-choice" role="radiogroup" aria-label="Katılım">
+                <label><input type="radio" name="cevap" value="Geliyorum" required><span>Geliyorum</span></label>
+                <label><input type="radio" name="cevap" value="Gelemiyorum"><span>Gelemiyorum</span></label>
+              </div>
+              <label class="rsvp-field" id="rsvp-name-field" hidden>Adınız
+                <input type="text" name="ad" maxlength="80" autocomplete="name">
+              </label>
+              <label class="rsvp-field" id="rsvp-count-field">Kaç kişi geleceksiniz?
+                <select name="kisi">
+                  <option>1</option><option selected>2</option><option>3</option><option>4</option>
+                  <option>5</option><option>6</option><option>7</option><option>8</option>
+                </select>
+              </label>
+              <label class="rsvp-field">Notunuz (isteğe bağlı)
+                <textarea name="not" rows="3" maxlength="500"></textarea>
+              </label>
+              <button class="action primary" type="submit">Gönder</button>
+              <p class="rsvp-status" id="rsvp-status" role="status"></p>
+            </form>
+          </section>
+
           <p class="signature reveal">Sevgiyle, Erva &amp; Barış</p>
         </div>
       </article>
