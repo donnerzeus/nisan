@@ -19,7 +19,7 @@ from urllib.request import urlopen
 from guests import clean_label, is_valid, page_path
 
 REPO = 'donnerzeus/nisan'
-SITE = 'https://donnerzeus.github.io/nisan/'
+SITE = 'https://donnerzeus.com/nisan/'
 GUEST_FILE = Path(__file__).resolve().parent / 'davetliler.txt'
 
 
