@@ -5,13 +5,15 @@
 const KLASOR_ADI = 'Nişan Fotoğrafları';
 const ANAHTAR = 'nisan-2027'; // foto/index.html içindeki ANAHTAR ile aynı olmalı
 const EN_BUYUK = 2 * 1024 * 1024 * 1024; // 2 GB
-const SITE = 'https://donnerzeus.github.io'; // Drive yükleme adresi yalnızca bu siteden kabul eder
+// Drive yükleme adresi yalnızca bu sitelerden gelen parçaları kabul eder
+const SITELER = ['https://donnerzeus.com', 'https://www.donnerzeus.com', 'https://donnerzeus.github.io'];
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.k !== ANAHTAR) throw new Error('Geçersiz istek');
     if (!/^(image|video)\//.test(d.type || '')) throw new Error('Sadece fotoğraf ve video yüklenebilir');
+    const site = SITELER.indexOf(d.origin) >= 0 ? d.origin : 'https://donnerzeus.github.io';
     const boyut = Number(d.size);
     if (!(boyut > 0)) throw new Error('Dosya boş');
     if (boyut > EN_BUYUK) throw new Error('Dosya 2 GB’tan büyük');
@@ -28,7 +30,7 @@ function doPost(e) {
         Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
         'X-Upload-Content-Type': d.type,
         'X-Upload-Content-Length': String(boyut),
-        Origin: SITE,
+        Origin: site,
       },
       payload: JSON.stringify({ name: ad, mimeType: d.type, parents: [klasor().getId()] }),
       muteHttpExceptions: true,
