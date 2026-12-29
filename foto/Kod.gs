@@ -1,25 +1,44 @@
-// Nişan fotoğraf yükleme: misafirlerin gönderdiği dosyaları Drive'daki klasöre kaydeder.
+// Nişan fotoğraf yükleme: misafirlerin gönderdiği dosyalar Drive'daki klasöre kaydedilir.
+// Sayfa önce buradan bir yükleme adresi alır, dosyayı parça parça doğrudan Drive'a gönderir.
 // Kurulum adımları README.md'de, "Fotoğraf yükleme" bölümünde.
 
 const KLASOR_ADI = 'Nişan Fotoğrafları';
 const ANAHTAR = 'nisan-2027'; // foto/index.html içindeki ANAHTAR ile aynı olmalı
-const EN_BUYUK = 35 * 1024 * 1024; // 35 MB
+const EN_BUYUK = 2 * 1024 * 1024 * 1024; // 2 GB
+const SITE = 'https://donnerzeus.github.io'; // Drive yükleme adresi yalnızca bu siteden kabul eder
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.k !== ANAHTAR) throw new Error('Geçersiz istek');
     if (!/^(image|video)\//.test(d.type || '')) throw new Error('Sadece fotoğraf ve video yüklenebilir');
-    const bytes = Utilities.base64Decode(d.data);
-    if (bytes.length > EN_BUYUK) throw new Error('Dosya 35 MB’tan büyük');
+    const boyut = Number(d.size);
+    if (!(boyut > 0)) throw new Error('Dosya boş');
+    if (boyut > EN_BUYUK) throw new Error('Dosya 2 GB’tan büyük');
 
     const temiz = s => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim();
     const kim = temiz(d.name).slice(0, 60);
     const zaman = Utilities.formatDate(new Date(), 'Europe/Istanbul', 'HH.mm.ss');
     const ad = (kim ? kim + ' - ' : '') + zaman + ' - ' + (temiz(d.filename).slice(-80) || 'foto');
 
-    klasor().createFile(Utilities.newBlob(bytes, d.type, ad));
-    return cevap({ ok: true });
+    const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+      method: 'post',
+      contentType: 'application/json; charset=UTF-8',
+      headers: {
+        Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
+        'X-Upload-Content-Type': d.type,
+        'X-Upload-Content-Length': String(boyut),
+        Origin: SITE,
+      },
+      payload: JSON.stringify({ name: ad, mimeType: d.type, parents: [klasor().getId()] }),
+      muteHttpExceptions: true,
+    });
+    const url = res.getHeaders()['Location'] || res.getHeaders()['location'];
+    if (res.getResponseCode() !== 200 || !url) {
+      console.error(res.getResponseCode() + ' ' + res.getContentText());
+      throw new Error('Yükleme başlatılamadı');
+    }
+    return cevap({ ok: true, url: url });
   } catch (err) {
     return cevap({ ok: false, error: String((err && err.message) || err) });
   }
